@@ -4,18 +4,19 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class CheckUserRole
 {
     public function handle(Request $request, Closure $next)
     {
-        // Cek apakah user sudah login
-        if (!session()->has('user_id')) {
+        // Cek apakah user sudah login menggunakan Auth
+        if (!Auth::check()) {
             return redirect('/login')->with('error', 'Silakan login terlebih dahulu');
         }
 
-        // Ambil role dari session
-        $role = session()->get('role');
+        // Ambil role dari user yang sedang login
+        $role = Auth::user()->role; // assuming the user model has a 'role' field
 
         // Jika role adalah 'user', hanya bisa akses rute tertentu
         if ($role === 'user') {
